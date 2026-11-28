@@ -1,0 +1,57 @@
+name: Future Builds
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "What to prepare"
+        required: true
+        default: "both"
+        type: choice
+        options:
+          - android
+          - windows
+          - both
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Note current state
+        run: |
+          echo "Message Jam is currently a static HTML/JS app."
+          echo "This workflow is a placeholder for future Capacitor (Android) and Electron (Windows) packaging."
+          echo "Target requested: ${{ github.event.inputs.target || 'tag' }}"
+
+      - name: Placeholder for Capacitor (Android)
+        if: github.event.inputs.target == 'android' || github.event.inputs.target == 'both' || startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "Capacitor Android build would run here once the project is initialized with Capacitor."
+          echo "Expected steps later:"
+          echo "  - npx cap add android"
+          echo "  - npx cap sync"
+          echo "  - build APK / AAB"
+
+      - name: Placeholder for Electron (Windows)
+        if: github.event.inputs.target == 'windows' || github.event.inputs.target == 'both' || startsWith(github.ref, 'refs/tags/')
+        run: |
+          echo "Electron Windows build would run here once Capawesome Capacitor Electron or electron-builder is added."
+          echo "Expected steps later:"
+          echo "  - npm run electron:build"
+          echo "  - upload Windows installer artifact"
+
+      - name: Summary
+        run: |
+          echo "Future build workflow completed (placeholder)."
+          echo "When you are ready to add native packaging, update this file with the real Capacitor/Electron steps."

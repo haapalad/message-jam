@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate JavaScript
+        run: |
+          node --check app.js
+          echo "app.js syntax OK"
+
+      - name: Verify required files
+        run: |
+          test -f index.html || exit 1
+          test -f app.js || exit 1
+          echo "Required files present"
+
+      - name: Basic HTML check
+        run: |
+          grep -q "<title>" index.html && echo "HTML has title"
+          grep -q "app.js" index.html && echo "HTML references app.js"
