@@ -236,7 +236,10 @@ function renderServiceNav() {
       : `<button type="button" class="service-remove canva-button" data-remove="${escapeHtml(service)}" aria-label="Remove ${escapeHtml(service)} channel" title="Remove ${escapeHtml(service)}"><i data-lucide="x"></i></button>`;
     const unread = unreadForService(service);
     const badge = unread > 0 ? `<span class="count unread-badge">${unread}</span>` : `<span class="count">${countForService(service)}</span>`;
-    return `<div class="service-row"><button type="button" class="service-item canva-button" data-filter="${escapeHtml(service)}">${serviceDot(service)}<span>${escapeHtml(service)}</span>${badge}</button>${removeButton}</div>`;
+    const markReadButton = unread > 0
+      ? `<button type="button" class="service-mark-read canva-button" data-mark-read="${escapeHtml(service)}" aria-label="Mark all ${escapeHtml(service)} conversations read" title="Mark all ${escapeHtml(service)} read"><i data-lucide="check-check"></i></button>`
+      : "";
+    return `<div class="service-row"><button type="button" class="service-item canva-button" data-filter="${escapeHtml(service)}">${serviceDot(service)}<span>${escapeHtml(service)}</span>${badge}</button>${markReadButton}${removeButton}</div>`;
   }).join("");
 }
 
@@ -246,7 +249,10 @@ function renderConversationList() {
   byId("conversation-list").innerHTML = shown.length
     ? shown.map((chat) => {
         const unread = Math.max(0, Number(chat.unread) || 0);
-        return `<button type="button" class="conversation canva-card ${chat.id === selectedId ? "selected" : ""} ${unread ? "unread" : ""}" data-id="${chat.id}" style="--service-color:${serviceColor(chat.service)}" aria-label="Open conversation with ${escapeHtml(chat.name)}"><span class="avatar" style="background:${chat.color}">${escapeHtml(chat.initials)}</span><span class="conversation-main"><span class="conversation-top"><span class="conversation-name">${escapeHtml(chat.name)}</span><span class="time">${escapeHtml(chat.time)}</span></span><span class="conversation-bottom"><span class="preview">${escapeHtml(chat.preview)}</span>${unread ? `<span class="unread-count">${unread}</span>` : ""}</span><span class="service-badge">${serviceDot(chat.service)}${escapeHtml(chat.service)}</span></span></button>`;
+        const markReadButton = unread
+          ? `<button type="button" class="mark-read-button canva-button" data-mark-read-chat="${chat.id}" aria-label="Mark conversation with ${escapeHtml(chat.name)} read" title="Mark read"><i data-lucide="check"></i></button>`
+          : "";
+        return `<div class="conversation-wrap"><button type="button" class="conversation canva-card ${chat.id === selectedId ? "selected" : ""} ${unread ? "unread" : ""}" data-id="${chat.id}" style="--service-color:${serviceColor(chat.service)}" aria-label="Open conversation with ${escapeHtml(chat.name)}"><span class="avatar" style="background:${chat.color}">${escapeHtml(chat.initials)}</span><span class="conversation-main"><span class="conversation-top"><span class="conversation-name">${escapeHtml(chat.name)}</span><span class="time">${escapeHtml(chat.time)}</span></span><span class="conversation-bottom"><span class="preview">${escapeHtml(chat.preview)}</span>${unread ? `<span class="unread-count">${unread}</span>` : ""}</span><span class="service-badge">${serviceDot(chat.service)}${escapeHtml(chat.service)}</span></span></button>${markReadButton}</div>`;
       }).join("")
     : '<div class="empty">No conversations found. Try another search or filter.</div>';
 }
@@ -345,6 +351,29 @@ function toggleRead() {
   render();
 }
 
+function markChatRead(id) {
+  const chat = findChat(id);
+  if (!chat || !chat.unread) return;
+  chat.unread = 0;
+  saveState();
+  render();
+  announce(`Marked conversation with ${chat.name} as read`);
+}
+
+function markServiceRead(service) {
+  let changed = false;
+  chats.forEach((chat) => {
+    if (chat.service === service && chat.unread) {
+      chat.unread = 0;
+      changed = true;
+    }
+  });
+  if (!changed) return;
+  saveState();
+  render();
+  announce(`Marked all ${service} conversations as read`);
+}
+
 function currentTimeLabel() {
   return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 }
@@ -373,6 +402,11 @@ function sendDraft() {
 }
 
 function onListClick(event) {
+  const markReadButton = event.target.closest("[data-mark-read]");
+  if (markReadButton) {
+    markServiceRead(markReadButton.dataset.markRead);
+    return;
+  }
   const filterButton = event.target.closest("[data-filter]");
   if (filterButton) {
     setFilter(filterButton.dataset.filter);
@@ -461,6 +495,11 @@ function bindStaticControls() {
   byId("filters").addEventListener("click", onListClick);
   byId("service-navigation").addEventListener("click", onListClick);
   byId("conversation-list").addEventListener("click", (event) => {
+    const markReadButton = event.target.closest("[data-mark-read-chat]");
+    if (markReadButton) {
+      markChatRead(Number(markReadButton.dataset.markReadChat));
+      return;
+    }
     const button = event.target.closest("[data-id]");
     if (button) selectChat(Number(button.dataset.id));
   });

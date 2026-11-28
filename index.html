@@ -679,6 +679,40 @@
     .service-row { display: flex; align-items: center; }
     .service-row .service-item { flex: 1; min-width: 0; }
     .service-row .service-remove { flex: none; }
+    .service-mark-read {
+      margin-left: 2px;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      padding: 6px;
+      min-width: 28px;
+      min-height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      flex: none;
+    }
+    .service-mark-read:hover { background: var(--green-soft); }
+    .service-mark-read svg { width: 15px; height: 15px; }
+    .conversation-wrap { position: relative; }
+    .conversation-wrap:has(.mark-read-button) .conversation { padding-right: 48px; }
+    .mark-read-button {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--paper);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .mark-read-button:hover { background: var(--green-soft); }
+    .mark-read-button svg { width: 15px; height: 15px; }
 
     /* Responsive */
     @media (max-width: 1050px) {
