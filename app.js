@@ -169,9 +169,12 @@ function findChat(id) {
   return chats.find((chat) => chat.id === id);
 }
 
+function serviceColor(service) {
+  return services[service] ? services[service].color : "#a3aaa3";
+}
+
 function serviceDot(service) {
-  const color = services[service] ? services[service].color : "#a3aaa3";
-  return `<span class="service-dot" style="background:${color}"></span>`;
+  return `<span class="service-dot" style="background:${serviceColor(service)}"></span>`;
 }
 
 function filterLabel(key) {
@@ -243,7 +246,7 @@ function renderConversationList() {
   byId("conversation-list").innerHTML = shown.length
     ? shown.map((chat) => {
         const unread = Math.max(0, Number(chat.unread) || 0);
-        return `<button type="button" class="conversation canva-card ${chat.id === selectedId ? "selected" : ""} ${unread ? "unread" : ""}" data-id="${chat.id}" aria-label="Open conversation with ${escapeHtml(chat.name)}"><span class="avatar" style="background:${chat.color}">${escapeHtml(chat.initials)}</span><span class="conversation-main"><span class="conversation-top"><span class="conversation-name">${escapeHtml(chat.name)}</span><span class="time">${escapeHtml(chat.time)}</span></span><span class="conversation-bottom"><span class="preview">${escapeHtml(chat.preview)}</span>${unread ? `<span class="unread-count">${unread}</span>` : ""}</span><span class="service-badge">${serviceDot(chat.service)}${escapeHtml(chat.service)}</span></span></button>`;
+        return `<button type="button" class="conversation canva-card ${chat.id === selectedId ? "selected" : ""} ${unread ? "unread" : ""}" data-id="${chat.id}" style="--service-color:${serviceColor(chat.service)}" aria-label="Open conversation with ${escapeHtml(chat.name)}"><span class="avatar" style="background:${chat.color}">${escapeHtml(chat.initials)}</span><span class="conversation-main"><span class="conversation-top"><span class="conversation-name">${escapeHtml(chat.name)}</span><span class="time">${escapeHtml(chat.time)}</span></span><span class="conversation-bottom"><span class="preview">${escapeHtml(chat.preview)}</span>${unread ? `<span class="unread-count">${unread}</span>` : ""}</span><span class="service-badge">${serviceDot(chat.service)}${escapeHtml(chat.service)}</span></span></button>`;
       }).join("")
     : '<div class="empty">No conversations found. Try another search or filter.</div>';
 }
@@ -258,6 +261,7 @@ function renderMessage(chat, message) {
 function renderThread() {
   const chat = findChat(selectedId);
   if (!chat) return;
+  document.querySelector(".thread").style.setProperty("--service-color", serviceColor(chat.service));
   const avatar = byId("header-avatar");
   avatar.style.background = chat.color;
   avatar.textContent = chat.initials;
